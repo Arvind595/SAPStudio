@@ -1,0 +1,17 @@
+{
+  "name": "@sapstudio/core",
+  "version": "0.1.0",
+  "private": true,
+  "description": "SAPStudio core: machine profiles, assembler, disassembler and listings. No platform dependencies.",
+  "license": "MIT",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc -p ."
+  },
+  "dependencies": {
+    "@sapstudio/profiles": "workspace:*"
+  }
+}

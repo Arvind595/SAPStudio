@@ -1,0 +1,135 @@
+{
+  "$schema": "../schema/profile.schema.json",
+  "id": "ben-eater-sap1",
+  "name": "Ben Eater 8-bit computer (final build, with flags)",
+  "version": "1.0.0",
+  "description": "The SAP-1 style breadboard computer as finished in Ben Eater's video series: 16 bytes of RAM, 4-bit opcodes, 4-bit operands, carry and zero flags with JC/JZ, and microcode stored in two 28C16 EEPROMs.",
+  "author": "SAPStudio contributors",
+  "references": ["https://eater.net/8bit", "https://github.com/beneater/eeprom-programmer"],
+  "word": { "bits": 8 },
+  "memory": { "addressBits": 4, "size": 16 },
+  "encoding": { "kind": "packed", "opcodeBits": 4, "operandBits": 4 },
+  "flags": ["C", "Z"],
+  "bus": { "floatingValue": 0 },
+  "signals": [
+    { "name": "HLT", "bit": 15, "role": "halt", "description": "Halt the clock" },
+    { "name": "MI", "bit": 14, "role": "mar-in", "description": "Memory address register in" },
+    { "name": "RI", "bit": 13, "role": "ram-in", "description": "RAM data in" },
+    { "name": "RO", "bit": 12, "role": "ram-out", "description": "RAM data out" },
+    { "name": "IO", "bit": 11, "role": "ir-out", "description": "Instruction register out (operand bits only)" },
+    { "name": "II", "bit": 10, "role": "ir-in", "description": "Instruction register in" },
+    { "name": "AI", "bit": 9, "role": "a-in", "description": "A register in" },
+    { "name": "AO", "bit": 8, "role": "a-out", "description": "A register out" },
+    { "name": "EO", "bit": 7, "role": "alu-out", "description": "ALU (sum) out" },
+    { "name": "SU", "bit": 6, "role": "alu-subtract", "description": "ALU subtract" },
+    { "name": "BI", "bit": 5, "role": "b-in", "description": "B register in" },
+    { "name": "OI", "bit": 4, "role": "out-in", "description": "Output register in" },
+    { "name": "CE", "bit": 3, "role": "pc-enable", "description": "Program counter enable (count up)" },
+    { "name": "CO", "bit": 2, "role": "pc-out", "description": "Program counter out" },
+    { "name": "J", "bit": 1, "role": "pc-in", "description": "Jump (program counter in)" },
+    { "name": "FI", "bit": 0, "role": "flags-in", "description": "Flags register in" }
+  ],
+  "microcode": {
+    "controlWordBits": 16,
+    "stepSlots": 8,
+    "maxSteps": 5,
+    "fetch": [["CO", "MI"], ["RO", "II", "CE"]],
+    "eeprom": {
+      "part": "AT28C16 (2K x 8)",
+      "sizeBytes": 2048,
+      "chips": [
+        { "name": "left", "bits": [15, 14, 13, 12, 11, 10, 9, 8] },
+        { "name": "right", "bits": [7, 6, 5, 4, 3, 2, 1, 0] }
+      ],
+      "address": {
+        "step": [0, 1, 2],
+        "opcode": [3, 4, 5, 6],
+        "chipSelect": [7],
+        "flags": { "C": 8, "Z": 9 }
+      }
+    }
+  },
+  "instructions": [
+    {
+      "mnemonic": "NOP",
+      "opcode": 0,
+      "operand": "none",
+      "description": "No operation.",
+      "steps": []
+    },
+    {
+      "mnemonic": "LDA",
+      "opcode": 1,
+      "operand": "address",
+      "description": "Load the byte at address into A.",
+      "steps": [["IO", "MI"], ["RO", "AI"]]
+    },
+    {
+      "mnemonic": "ADD",
+      "opcode": 2,
+      "operand": "address",
+      "description": "Load the byte at address into B, then A = A + B. Sets C and Z.",
+      "flagsAffected": ["C", "Z"],
+      "steps": [["IO", "MI"], ["RO", "BI"], ["EO", "AI", "FI"]]
+    },
+    {
+      "mnemonic": "SUB",
+      "opcode": 3,
+      "operand": "address",
+      "description": "Load the byte at address into B, then A = A - B. Sets C (1 = no borrow) and Z.",
+      "flagsAffected": ["C", "Z"],
+      "steps": [["IO", "MI"], ["RO", "BI"], ["EO", "AI", "SU", "FI"]]
+    },
+    {
+      "mnemonic": "STA",
+      "opcode": 4,
+      "operand": "address",
+      "description": "Store A into RAM at address.",
+      "steps": [["IO", "MI"], ["AO", "RI"]]
+    },
+    {
+      "mnemonic": "LDI",
+      "opcode": 5,
+      "operand": "immediate",
+      "description": "Load the 4-bit immediate value into A (upper 4 bits become 0).",
+      "steps": [["IO", "AI"]]
+    },
+    {
+      "mnemonic": "JMP",
+      "opcode": 6,
+      "operand": "address",
+      "description": "Jump to address.",
+      "steps": [["IO", "J"]]
+    },
+    {
+      "mnemonic": "JC",
+      "opcode": 7,
+      "operand": "address",
+      "description": "Jump to address if the carry flag is set.",
+      "steps": [],
+      "conditional": [{ "when": { "C": 1 }, "steps": [["IO", "J"]] }]
+    },
+    {
+      "mnemonic": "JZ",
+      "opcode": 8,
+      "operand": "address",
+      "description": "Jump to address if the zero flag is set.",
+      "steps": [],
+      "conditional": [{ "when": { "Z": 1 }, "steps": [["IO", "J"]] }]
+    },
+    {
+      "mnemonic": "OUT",
+      "opcode": 14,
+      "operand": "none",
+      "description": "Copy A to the output display register.",
+      "steps": [["AO", "OI"]]
+    },
+    {
+      "mnemonic": "HLT",
+      "opcode": 15,
+      "operand": "none",
+      "description": "Stop the clock.",
+      "steps": [["HLT"]]
+    }
+  ]
+}

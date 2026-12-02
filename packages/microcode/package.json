@@ -1,0 +1,17 @@
+{
+  "name": "@sapstudio/microcode",
+  "version": "0.1.0",
+  "private": true,
+  "description": "SAPStudio microcode: control-word tables, hardware lint, EEPROM images, Arduino programmer sketches",
+  "license": "MIT",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc -p ."
+  },
+  "dependencies": {
+    "@sapstudio/core": "workspace:*"
+  }
+}

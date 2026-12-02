@@ -1,0 +1,17 @@
+{
+  "name": "@sapstudio/formats",
+  "version": "0.1.0",
+  "private": true,
+  "description": "SAPStudio exporters: bin, Intel HEX, Logisim, Xilinx COE, Verilog MEM, Intel MIF, C arrays and more",
+  "license": "MIT",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc -p ."
+  },
+  "dependencies": {
+    "@sapstudio/core": "workspace:*"
+  }
+}

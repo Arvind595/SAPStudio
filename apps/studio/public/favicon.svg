@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <title>SAPStudio</title>
+  <g fill="#9aa3ad">
+    <rect x="14" y="4" width="4" height="8" rx="1"/><rect x="24" y="4" width="4" height="8" rx="1"/><rect x="36" y="4" width="4" height="8" rx="1"/><rect x="46" y="4" width="4" height="8" rx="1"/>
+    <rect x="14" y="52" width="4" height="8" rx="1"/><rect x="24" y="52" width="4" height="8" rx="1"/><rect x="36" y="52" width="4" height="8" rx="1"/><rect x="46" y="52" width="4" height="8" rx="1"/>
+  </g>
+  <rect x="8" y="10" width="48" height="44" rx="6" fill="#1d2228" stroke="#3a434d" stroke-width="2"/>
+  <circle cx="17" cy="19" r="2.5" fill="#3a434d"/>
+  <g>
+    <circle cx="22" cy="38" r="4" fill="#ff4d4d"/>
+    <circle cx="32" cy="38" r="4" fill="#ffb020"/>
+    <circle cx="42" cy="38" r="4" fill="#38d26b"/>
+  </g>
+  <rect x="18" y="24" width="28" height="4" rx="2" fill="#4aa3ff"/>
+</svg>

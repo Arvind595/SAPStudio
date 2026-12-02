@@ -1,0 +1,38 @@
+{
+  "name": "@sapstudio/studio",
+  "version": "0.1.0",
+  "private": true,
+  "description": "SAPStudio IDE user interface (React + CodeMirror). Runs in the browser and inside the Tauri desktop shell.",
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "typecheck": "tsc -p ."
+  },
+  "dependencies": {
+    "@codemirror/autocomplete": "^6.20.4",
+    "@codemirror/commands": "^6.11.2",
+    "@codemirror/language": "^6.13.1",
+    "@codemirror/lint": "^6.9.8",
+    "@codemirror/search": "^6.7.3",
+    "@codemirror/state": "^6.7.6",
+    "@codemirror/view": "^6.44.2",
+    "@sapstudio/core": "workspace:*",
+    "@sapstudio/formats": "workspace:*",
+    "@sapstudio/lang": "workspace:*",
+    "@sapstudio/microcode": "workspace:*",
+    "@sapstudio/sim": "workspace:*",
+    "@tauri-apps/api": "^2.13.0",
+    "@tauri-apps/plugin-dialog": "^2.9.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.3.1",
+    "vite": "^8.4.1"
+  }
+}

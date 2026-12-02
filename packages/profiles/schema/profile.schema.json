@@ -1,0 +1,210 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://github.com/Arvind595/SAPStudio/packages/profiles/schema/profile.schema.json",
+  "title": "SAPStudio machine profile",
+  "description": "Describes one SAP-style computer: memory, instruction encoding, control signals, microcode and EEPROM wiring. See docs/profile-format.md.",
+  "type": "object",
+  "properties": {
+    "$schema": { "type": "string" },
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9-]*$",
+      "description": "Unique id, lowercase with dashes. Used by `.profile` and `sapasm -p`."
+    },
+    "extends": { "type": "string", "description": "Id of the profile this one modifies." },
+    "name": { "type": "string" },
+    "version": { "type": "string" },
+    "description": { "type": "string" },
+    "author": { "type": "string" },
+    "references": { "type": "array", "items": { "type": "string" } },
+    "word": {
+      "type": "object",
+      "properties": { "bits": { "type": "integer", "minimum": 1, "maximum": 16 } },
+      "required": ["bits"],
+      "additionalProperties": false
+    },
+    "memory": {
+      "type": "object",
+      "properties": {
+        "addressBits": { "type": "integer", "minimum": 1, "maximum": 16 },
+        "size": { "type": "integer", "minimum": 1, "maximum": 65536 }
+      },
+      "required": ["addressBits", "size"],
+      "additionalProperties": false
+    },
+    "encoding": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "kind": { "const": "packed" },
+            "opcodeBits": { "type": "integer", "minimum": 1, "maximum": 8 },
+            "operandBits": { "type": "integer", "minimum": 0, "maximum": 8 }
+          },
+          "required": ["kind", "opcodeBits", "operandBits"],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "kind": { "const": "multi-byte" },
+            "opcodeBits": { "type": "integer", "minimum": 1, "maximum": 8 },
+            "operandBytes": { "type": "integer", "minimum": 1, "maximum": 2 },
+            "endian": { "enum": ["big", "little"] }
+          },
+          "required": ["kind", "opcodeBits", "operandBytes"],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "flags": {
+      "type": "array",
+      "items": { "type": "string", "pattern": "^[A-Z][A-Z0-9]*$" },
+      "uniqueItems": true
+    },
+    "bus": {
+      "type": "object",
+      "properties": {
+        "floatingValue": { "type": "integer", "minimum": 0, "description": "Value read when no module drives the bus." }
+      },
+      "additionalProperties": false
+    },
+    "signals": {
+      "type": "array",
+      "items": { "$ref": "#/definitions/signal" }
+    },
+    "microcode": {
+      "type": "object",
+      "properties": {
+        "controlWordBits": { "type": "integer", "minimum": 1, "maximum": 32 },
+        "stepSlots": { "type": "integer", "minimum": 1, "maximum": 64 },
+        "maxSteps": { "type": "integer", "minimum": 1, "maximum": 64 },
+        "fetch": { "$ref": "#/definitions/steps" },
+        "eeprom": { "$ref": "#/definitions/eeprom" }
+      },
+      "additionalProperties": false
+    },
+    "instructions": {
+      "type": "array",
+      "items": { "$ref": "#/definitions/instruction" }
+    }
+  },
+  "required": ["id"],
+  "if": { "not": { "required": ["extends"] } },
+  "then": {
+    "required": ["id", "name", "version", "word", "memory", "encoding", "flags", "signals", "microcode", "instructions"],
+    "properties": {
+      "microcode": { "required": ["controlWordBits", "stepSlots", "maxSteps", "fetch", "eeprom"] }
+    }
+  },
+  "additionalProperties": false,
+  "definitions": {
+    "steps": {
+      "type": "array",
+      "description": "One entry per clock step; each entry lists the control signals active in that step.",
+      "items": { "type": "array", "items": { "type": "string" } }
+    },
+    "signal": {
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "pattern": "^[A-Za-z][A-Za-z0-9_]*$" },
+        "bit": { "type": "integer", "minimum": 0, "maximum": 31 },
+        "role": {
+          "enum": [
+            "halt",
+            "mar-in",
+            "ram-in",
+            "ram-out",
+            "ir-out",
+            "ir-in",
+            "a-in",
+            "a-out",
+            "alu-out",
+            "alu-subtract",
+            "b-in",
+            "out-in",
+            "pc-enable",
+            "pc-out",
+            "pc-in",
+            "flags-in",
+            "custom"
+          ]
+        },
+        "description": { "type": "string" },
+        "activeLow": { "type": "boolean", "description": "Store this bit inverted in the EEPROM." },
+        "remove": { "type": "boolean", "description": "In an extending profile: delete this signal." }
+      },
+      "required": ["name"],
+      "additionalProperties": false
+    },
+    "instruction": {
+      "type": "object",
+      "properties": {
+        "mnemonic": { "type": "string", "pattern": "^[A-Za-z][A-Za-z0-9_]*$" },
+        "opcode": { "type": "integer", "minimum": 0 },
+        "operand": { "enum": ["none", "address", "immediate"] },
+        "description": { "type": "string" },
+        "flagsAffected": { "type": "array", "items": { "type": "string" } },
+        "steps": { "$ref": "#/definitions/steps" },
+        "conditional": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "when": {
+                "type": "object",
+                "additionalProperties": { "enum": [0, 1] }
+              },
+              "steps": { "$ref": "#/definitions/steps" }
+            },
+            "required": ["when", "steps"],
+            "additionalProperties": false
+          }
+        },
+        "remove": { "type": "boolean", "description": "In an extending profile: delete this instruction." }
+      },
+      "required": ["mnemonic"],
+      "additionalProperties": false
+    },
+    "eeprom": {
+      "type": "object",
+      "properties": {
+        "part": { "type": "string" },
+        "sizeBytes": { "type": "integer", "minimum": 1 },
+        "chips": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "name": { "type": "string" },
+              "bits": {
+                "type": "array",
+                "description": "Control-word bit driven by each data pin, listed D7 first down to D0.",
+                "items": { "type": "integer", "minimum": 0, "maximum": 31 },
+                "minItems": 1,
+                "maxItems": 8
+              }
+            },
+            "required": ["name", "bits"],
+            "additionalProperties": false
+          }
+        },
+        "address": {
+          "type": "object",
+          "description": "Which EEPROM address line carries each bit, listed LSB first.",
+          "properties": {
+            "step": { "type": "array", "items": { "type": "integer", "minimum": 0 } },
+            "opcode": { "type": "array", "items": { "type": "integer", "minimum": 0 } },
+            "chipSelect": { "type": "array", "items": { "type": "integer", "minimum": 0 } },
+            "flags": {
+              "type": "object",
+              "additionalProperties": { "type": ["integer", "null"], "minimum": 0 }
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false
+    }
+  }
+}

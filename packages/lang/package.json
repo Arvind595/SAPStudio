@@ -1,0 +1,23 @@
+{
+  "name": "@sapstudio/lang",
+  "version": "0.1.0",
+  "private": true,
+  "description": "CodeMirror 6 language support for SAP assembly: highlighting, completion, hover docs, diagnostics, breakpoints",
+  "license": "MIT",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc -p ."
+  },
+  "dependencies": {
+    "@codemirror/autocomplete": "^6.20.4",
+    "@codemirror/language": "^6.13.1",
+    "@codemirror/lint": "^6.9.8",
+    "@codemirror/state": "^6.7.6",
+    "@codemirror/view": "^6.44.2",
+    "@lezer/highlight": "^1.2.5",
+    "@sapstudio/core": "workspace:*"
+  }
+}

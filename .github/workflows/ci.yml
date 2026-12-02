@@ -1,0 +1,58 @@
+# Lint, type-check, test and build on every push and pull request.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Lint (Biome)
+        run: pnpm lint
+      - name: Type-check
+        run: pnpm typecheck
+      - name: Test (unit + golden examples)
+        run: pnpm test
+      - name: Build web app and CLI
+        run: pnpm build
+      - name: CLI smoke test
+        run: |
+          node apps/cli/dist/sapasm.mjs build examples/multiply.asm -f listing
+          node apps/cli/dist/sapasm.mjs run examples/multiply.asm
+          node apps/cli/dist/sapasm.mjs microcode --lint
+
+  desktop:
+    # Compile-check the Tauri shell so Rust breakage is caught before a release.
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: apps/desktop/src-tauri
+      - name: System libraries for Tauri
+        run: sudo apt-get update && sudo apt-get install -y libwebkit2gtk-4.1-dev libappindicator3-dev librsvg2-dev patchelf
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm build:web
+      - name: cargo check
+        working-directory: apps/desktop/src-tauri
+        run: cargo check --locked

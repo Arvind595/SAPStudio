@@ -1,0 +1,29 @@
+name: Bug report
+description: Something in SAPStudio does not work as expected
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: What did you do, what did you expect, and what happened instead?
+    validations:
+      required: true
+  - type: textarea
+    id: source
+    attributes:
+      label: Program or profile
+      description: Paste the smallest .asm program (or profile JSON) that shows the problem.
+      render: asm
+  - type: dropdown
+    id: where
+    attributes:
+      label: Where
+      options: [Desktop app, Web app (GitHub Pages), sapasm CLI]
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: SAPStudio version
+      description: Shown in Help (F1) or `sapasm --version`.

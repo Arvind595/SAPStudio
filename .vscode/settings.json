@@ -1,0 +1,20 @@
+{
+  "editor.defaultFormatter": "biomejs.biome",
+  "editor.formatOnSave": true,
+  "editor.codeActionsOnSave": {
+    "source.organizeImports.biome": "explicit"
+  },
+  "[rust]": {
+    "editor.defaultFormatter": "rust-lang.rust-analyzer"
+  },
+  "typescript.tsdk": "node_modules/typescript/lib",
+  "files.associations": {
+    "*.asm": "asm"
+  },
+  "json.schemas": [
+    {
+      "fileMatch": ["packages/profiles/profiles/*.json", "*.sapprofile.json"],
+      "url": "./packages/profiles/schema/profile.schema.json"
+    }
+  ]
+}

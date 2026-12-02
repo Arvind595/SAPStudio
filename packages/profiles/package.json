@@ -1,0 +1,16 @@
+{
+  "name": "@sapstudio/profiles",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Built-in SAPStudio machine profiles (JSON) and the profile JSON Schema",
+  "license": "MIT",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./schema.json": "./schema/profile.schema.json",
+    "./profiles/*": "./profiles/*"
+  },
+  "scripts": {
+    "typecheck": "tsc -p ."
+  }
+}

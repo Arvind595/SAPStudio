@@ -1,0 +1,9 @@
+# Normalise line endings so golden files compare the same on Windows, macOS and Linux.
+* text=auto eol=lf
+
+# Binary files
+*.bin  binary
+*.png  binary
+*.ico  binary
+*.icns binary
+*.jpg  binary

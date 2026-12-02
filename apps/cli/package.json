@@ -1,0 +1,25 @@
+{
+  "name": "@sapstudio/cli",
+  "version": "0.1.0",
+  "private": true,
+  "description": "sapasm: SAPStudio command-line assembler, microcode compiler and simulator",
+  "license": "MIT",
+  "type": "module",
+  "bin": {
+    "sapasm": "./dist/sapasm.mjs"
+  },
+  "scripts": {
+    "build": "esbuild src/main.ts --bundle --platform=node --format=esm --target=node22 --outfile=dist/sapasm.mjs",
+    "start": "tsx src/main.ts",
+    "typecheck": "tsc -p ."
+  },
+  "dependencies": {
+    "@sapstudio/core": "workspace:*",
+    "@sapstudio/formats": "workspace:*",
+    "@sapstudio/microcode": "workspace:*",
+    "@sapstudio/sim": "workspace:*"
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.2"
+  }
+}

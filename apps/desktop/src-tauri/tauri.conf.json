@@ -1,0 +1,37 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "SAPStudio",
+  "version": "../package.json",
+  "identifier": "io.github.arvind595.sapstudio",
+  "build": {
+    "beforeDevCommand": "pnpm --filter @sapstudio/studio dev",
+    "devUrl": "http://localhost:5173",
+    "beforeBuildCommand": "pnpm --filter @sapstudio/studio build",
+    "frontendDist": "../../studio/dist"
+  },
+  "app": {
+    "windows": [
+      {
+        "label": "main",
+        "title": "SAPStudio",
+        "width": 1440,
+        "height": 900,
+        "minWidth": 1000,
+        "minHeight": 640,
+        "center": true
+      }
+    ],
+    "security": {
+      "csp": "default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; script-src 'self'; connect-src ipc: http://ipc.localhost",
+      "devCsp": null
+    }
+  },
+  "bundle": {
+    "active": true,
+    "targets": "all",
+    "category": "DeveloperTool",
+    "shortDescription": "IDE and simulator for Ben Eater's 8-bit computer",
+    "longDescription": "SAPStudio is an IDE, assembler, microcode compiler and simulator for Ben Eater's 8-bit SAP breadboard computer and its variants.",
+    "icon": ["icons/32x32.png", "icons/128x128.png", "icons/128x128@2x.png", "icons/icon.icns", "icons/icon.ico"]
+  }
+}

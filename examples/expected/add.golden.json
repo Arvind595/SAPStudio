@@ -1,0 +1,10 @@
+{
+  "profile": "ben-eater-sap1",
+  "image": "1E 2F E0 F0 00 00 00 00 00 00 00 00 00 00 1C 0E",
+  "wordsUsed": 6,
+  "stop": "halted",
+  "cycles": 18,
+  "firstOutputs": [
+    42
+  ]
+}

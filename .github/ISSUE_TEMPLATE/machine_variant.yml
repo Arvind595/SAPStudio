@@ -1,0 +1,22 @@
+name: New machine variant
+description: Ask for (or propose) a profile for a modified SAP build
+labels: [profile]
+body:
+  - type: textarea
+    id: changes
+    attributes:
+      label: How does your build differ from Ben's?
+      description: RAM size, address bits, new instructions, extra control lines, different EEPROM wiring, ...
+    validations:
+      required: true
+  - type: textarea
+    id: microcode
+    attributes:
+      label: Microcode / control word
+      description: Your control-word bit layout and the steps for any new or changed instructions.
+  - type: textarea
+    id: profile
+    attributes:
+      label: Draft profile (optional)
+      description: If you have started a profile JSON, paste it here. `sapasm check-profile your.json` validates it.
+      render: json

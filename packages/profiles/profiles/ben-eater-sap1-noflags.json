@@ -1,0 +1,35 @@
+{
+  "$schema": "../schema/profile.schema.json",
+  "id": "ben-eater-sap1-noflags",
+  "extends": "ben-eater-sap1",
+  "name": "Ben Eater 8-bit computer (before the flags register)",
+  "version": "1.0.0",
+  "description": "The build as it stood before the flags register video: no FI control line, no carry/zero flags and no conditional jumps. Shows how a variant is written as a small set of changes to another profile.",
+  "flags": [],
+  "signals": [{ "name": "FI", "remove": true }],
+  "microcode": {
+    "eeprom": {
+      "address": {
+        "flags": { "C": null, "Z": null }
+      }
+    }
+  },
+  "instructions": [
+    {
+      "mnemonic": "ADD",
+      "opcode": 2,
+      "operand": "address",
+      "description": "Load the byte at address into B, then A = A + B.",
+      "steps": [["IO", "MI"], ["RO", "BI"], ["EO", "AI"]]
+    },
+    {
+      "mnemonic": "SUB",
+      "opcode": 3,
+      "operand": "address",
+      "description": "Load the byte at address into B, then A = A - B.",
+      "steps": [["IO", "MI"], ["RO", "BI"], ["EO", "AI", "SU"]]
+    },
+    { "mnemonic": "JC", "remove": true },
+    { "mnemonic": "JZ", "remove": true }
+  ]
+}

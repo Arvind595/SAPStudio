@@ -1,0 +1,44 @@
+{
+  "name": "sapstudio",
+  "version": "0.1.0",
+  "private": true,
+  "description": "SAPStudio: IDE, assembler, microcode compiler and simulator for Ben Eater's 8-bit SAP breadboard computer and its variants",
+  "license": "MIT",
+  "author": "Arvind",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Arvind595/SAPStudio.git"
+  },
+  "type": "module",
+  "packageManager": "pnpm@10.28.0",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "dev": "pnpm --filter @sapstudio/studio dev",
+    "build": "pnpm --filter @sapstudio/studio build && pnpm --filter @sapstudio/cli build",
+    "build:web": "pnpm --filter @sapstudio/studio build",
+    "preview": "pnpm --filter @sapstudio/studio preview",
+    "desktop:dev": "pnpm --filter @sapstudio/desktop tauri dev",
+    "desktop:build": "pnpm --filter @sapstudio/desktop tauri build",
+    "sapasm": "tsx apps/cli/src/main.ts",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:update-golden": "vitest run -u examples",
+    "typecheck": "pnpm -r --parallel run typecheck && tsc -p examples",
+    "lint": "biome check .",
+    "lint:fix": "biome check --write .",
+    "format": "biome format --write .",
+    "check": "pnpm lint && pnpm typecheck && pnpm test"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "^2.6.9",
+    "@sapstudio/core": "workspace:*",
+    "@sapstudio/sim": "workspace:*",
+    "@types/node": "^26.6.11",
+    "ajv": "^8.20.0",
+    "tsx": "^4.23.15",
+    "typescript": "^7.0.2",
+    "vitest": "^5.1.2"
+  }
+}
