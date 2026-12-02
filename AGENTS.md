@@ -44,14 +44,15 @@ Always run `pnpm check` before you finish. Do not leave failing tests, type erro
 
 ## Common tasks: where to change what
 
-| Task                                         | Files                                                                                                                                                 |
-| -------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
-| New machine variant                          | `packages/profiles/profiles/<id>.json`, register in `packages/profiles/src/index.ts`, add an example `.asm`                                           |
-| New directive                                | `DIRECTIVES` + `parseDirective` in `core/src/asm/parser.ts`, pass 1/2 handling in `core/src/asm/assembler.ts`, `lang/src/language.ts` docs, tests     |
-| New export format                            | an `Exporter` in `formats/src/exporters.ts`, add to `EXPORTERS` in `formats/src/registry.ts`                                                          |
-| New hardware feature (stack, extra register) | add a `SignalRole` in `core/src/profile/types.ts` + schema enum, implement it in `sim/src/machine.ts` `tick()`, lint rules in `microcode/src/lint.ts` |
-| New UI panel                                 | `apps/studio/src/components/`, wire it in `App.tsx` `TABS`                                                                                            |
-| Desktop-only capability                      | Rust command in `apps/desktop/src-tauri/src/lib.rs`, method on `Platform` in `apps/studio/src/platform/types.ts`, implement for web and tauri         |
+| Task                                         | Files                                                                                                                                                                                          |
+| -------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| New machine variant                          | `packages/profiles/profiles/<id>.json`, register in `packages/profiles/src/index.ts`, add an example `.asm`                                                                                    |
+| New directive                                | `DIRECTIVES` + `parseDirective` in `core/src/asm/parser.ts`, pass 1/2 handling in `core/src/asm/assembler.ts`, `lang/src/language.ts` docs, tests                                              |
+| New export format                            | an `Exporter` in `formats/src/exporters.ts`, add to `EXPORTERS` in `formats/src/registry.ts`                                                                                                   |
+| New hardware feature (stack, extra register) | add a `SignalRole` in `core/src/profile/types.ts` + schema enum, implement it in `sim/src/machine.ts` `tick()`, lint rules in `microcode/src/lint.ts`                                          |
+| New UI panel                                 | `apps/studio/src/components/`, wire it in `App.tsx` `TABS`                                                                                                                                     |
+| Microcode editor behaviour                   | edit operations in `core/src/profile/edit.ts`, saving in `core/src/profile/variant.ts`, UI in `apps/studio/src/components/microcode/`, draft state in `apps/studio/src/lib/useDraftProfile.ts` |
+| Desktop-only capability                      | Rust command in `apps/desktop/src-tauri/src/lib.rs`, method on `Platform` in `apps/studio/src/platform/types.ts`, implement for web and tauri                                                  |
 
 ## Style
 

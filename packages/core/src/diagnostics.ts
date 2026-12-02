@@ -32,6 +32,8 @@ export interface Diagnostic {
   endColumn?: number;
   /** Optional suggestion, e.g. "did you mean LDA?". */
   hint?: string;
+  /** Microcode lint: the table cell the problem is in (flags index, opcode, step from T0). */
+  microcode?: { opcode: number; flagsIndex: number; step: number };
 }
 
 export const DIAGNOSTIC_CODES = {

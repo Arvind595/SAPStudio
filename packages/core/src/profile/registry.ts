@@ -44,6 +44,12 @@ export class ProfileRegistry {
     return { id, diagnostics: [] };
   }
 
+  /** The raw document registered under `id` (before `extends` is applied), or undefined. */
+  getDocument(id: string): { doc: Record<string, unknown>; builtin: boolean } | undefined {
+    const entry = this.raw.get(id);
+    return entry ? { doc: JSON.parse(JSON.stringify(entry.doc)) as Record<string, unknown>, builtin: entry.builtin } : undefined;
+  }
+
   has(id: string): boolean {
     return this.raw.has(id);
   }

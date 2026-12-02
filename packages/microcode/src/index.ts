@@ -5,12 +5,15 @@
  */
 
 export { generateArduinoSketch, type SketchOptions } from "./arduino.js";
+export { diffProfiles, formatProfileDiff, type InstructionDifference, type ProfileDiff, type StepDifference } from "./diff.js";
 export {
   buildDisplayEeprom,
+  type DisplayMode,
   type DisplayOptions,
   displayDigits,
   SEGMENT_BLANK,
   SEGMENT_DIGITS,
+  SEGMENT_HEX,
   SEGMENT_MINUS,
 } from "./display.js";
 export { buildEepromImages, type EepromImage } from "./eeprom.js";

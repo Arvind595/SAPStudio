@@ -48,17 +48,17 @@ rename signals freely. New hardware (a stack pointer, a second output) means add
 
 ## Packages
 
-| Package                | Responsibility                                                                                                                                   | May depend on                 |
-| ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ | ----------------------------- |
-| `@sapstudio/profiles`  | Built-in profile JSON files and the JSON Schema. Data only.                                                                                      | nothing                       |
-| `@sapstudio/core`      | Profile types, `extends` merging, validation, `ProfileRegistry`; lexer, parser, two-pass assembler, disassembler, listing; diagnostics catalogue | profiles                      |
-| `@sapstudio/microcode` | Control-word tables, hardware lint, EEPROM image builder, display EEPROM, Arduino sketch generator                                               | core                          |
-| `@sapstudio/formats`   | Exporters (`Exporter` interface + registry), DIP-switch sheet                                                                                    | core                          |
-| `@sapstudio/sim`       | `Machine`: clock-cycle simulator, run loop, breakpoints, snapshots                                                                               | core, microcode               |
-| `@sapstudio/lang`      | CodeMirror 6 language, completion, hover, diagnostics bridge, breakpoint gutter                                                                  | core (+ CodeMirror)           |
-| `apps/studio`          | React UI. All OS access through `src/platform`                                                                                                   | all packages                  |
-| `apps/desktop`         | Tauri 2 shell: window, native dialogs, three file commands                                                                                       | builds `apps/studio`          |
-| `apps/cli`             | `sapasm` command line (Node)                                                                                                                     | core, microcode, formats, sim |
+| Package                | Responsibility                                                                                                                                                                                                     | May depend on                 |
+| ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ----------------------------- |
+| `@sapstudio/profiles`  | Built-in profile JSON files and the JSON Schema. Data only.                                                                                                                                                        | nothing                       |
+| `@sapstudio/core`      | Profile types, `extends` merging, validation, `ProfileRegistry`, editing operations (`edit.ts`), variant documents (`variant.ts`); lexer, parser, two-pass assembler, disassembler, listing; diagnostics catalogue | profiles                      |
+| `@sapstudio/microcode` | Control-word tables, hardware lint with table-cell locations, EEPROM image builder, display EEPROM, Arduino sketch generator, profile comparison                                                                   | core                          |
+| `@sapstudio/formats`   | Exporters (`Exporter` interface + registry), DIP-switch sheet                                                                                                                                                      | core                          |
+| `@sapstudio/sim`       | `Machine`: clock-cycle simulator, run loop, breakpoints, snapshots                                                                                                                                                 | core, microcode               |
+| `@sapstudio/lang`      | CodeMirror 6 language, completion, hover, diagnostics bridge, breakpoint gutter                                                                                                                                    | core (+ CodeMirror)           |
+| `apps/studio`          | React UI. All OS access through `src/platform`                                                                                                                                                                     | all packages                  |
+| `apps/desktop`         | Tauri 2 shell: window, native dialogs, three file commands                                                                                                                                                         | builds `apps/studio`          |
+| `apps/cli`             | `sapasm` command line (Node)                                                                                                                                                                                       | core, microcode, formats, sim |
 
 ### The portability rule
 
@@ -82,6 +82,10 @@ editor text ──► assemble(source, profile) ──► AssemblyResult
                                                  └─ image ──► Machine.load() ──► Simulator & Memory tabs
 profile ──► buildMicrocodeTable ──► Machine, Microcode tab, EEPROM exports
 ```
+
+Microcode edits (Microcode tab) go into a draft profile (`apps/studio/src/lib/useDraftProfile.ts`). While the draft
+is valid it replaces the selected profile in the flow above, so the assembler, simulator and exports use it at once.
+Saving writes the draft as a small `extends` document (ADR 0008).
 
 Assembly runs on every keystroke (a SAP program assembles in well under a millisecond). The simulator keeps running
 the last program that assembled without errors, so a half-typed line does not reset it.

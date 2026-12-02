@@ -13,7 +13,8 @@
       "!**/node_modules",
       "!examples/expected",
       "!apps/desktop/src-tauri/gen",
-      "!apps/desktop/src-tauri/target"
+      "!apps/desktop/src-tauri/target",
+      "!CHANGELOG.md"
     ]
   },
   "formatter": {

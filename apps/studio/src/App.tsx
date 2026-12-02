@@ -14,20 +14,24 @@ import {
   disassemble,
   findProfileDirective,
   formatListing,
+  type VariantMeta,
 } from "@sapstudio/core";
 import { EXPORTERS, programSheet } from "@sapstudio/formats";
+import type { DisplayMode } from "@sapstudio/microcode";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Editor, type EditorApi } from "./components/Editor";
 import { HelpDialog } from "./components/HelpDialog";
 import { ListingPanel } from "./components/ListingPanel";
 import { MemoryPanel } from "./components/MemoryPanel";
 import { Menu, type MenuItem } from "./components/Menu";
-import { MicrocodePanel } from "./components/MicrocodePanel";
+import { MicrocodePanel } from "./components/microcode/MicrocodePanel";
 import { ProblemsPanel } from "./components/ProblemsPanel";
 import { SimulatorPanel } from "./components/SimulatorPanel";
 import { EXAMPLES, NEW_PROGRAM } from "./lib/examples";
+import { buildSaveDocument, profileJson } from "./lib/profileDocs";
 import { addCustomProfile, registry } from "./lib/registry";
 import { load, save } from "./lib/storage";
+import { useDraftProfile } from "./lib/useDraftProfile";
 import { ASM_FILTER, getPlatform, isDesktop, PROFILE_FILTER, type SavedFile } from "./platform";
 import { useSimulator } from "./sim/useSimulator";
 
@@ -59,12 +63,15 @@ export function App() {
   const directiveActive = directive !== undefined && registry.has(directive);
   const profileId = directiveActive ? directive : registry.has(selectedProfile) ? selectedProfile : DEFAULT_PROFILE_ID;
   // biome-ignore lint/correctness/useExhaustiveDependencies: profilesVersion invalidates after a profile file is loaded
-  const profile = useMemo(
+  const baseProfile = useMemo(
     () => registry.resolve(profileId).profile ?? registry.get(DEFAULT_PROFILE_ID),
     [profileId, profilesVersion],
   );
   // biome-ignore lint/correctness/useExhaustiveDependencies: list changes only when profiles are added
   const profiles = useMemo(() => registry.list().filter((p) => p.valid), [profilesVersion]);
+  // Microcode edits in progress: the whole IDE runs the (valid) draft until it is saved or reverted.
+  const draft = useDraftProfile(baseProfile);
+  const profile = draft.effective;
 
   // ---- assemble ---------------------------------------------------------------
   const result: AssemblyResult = useMemo(
@@ -104,7 +111,9 @@ export function App() {
   const [tab, setTab] = useState<Tab>(() => load("tab", "simulator"));
   const [rightWidth, setRightWidth] = useState(() => load("rightWidth", 560));
   const [problemsOpen, setProblemsOpen] = useState(true);
-  const [signed, setSigned] = useState(() => load("signed", false));
+  const [displayMode, setDisplayMode] = useState<DisplayMode>(() =>
+    load<DisplayMode>("displayMode", load("signed", false) ? "signed" : "unsigned"),
+  );
   const [theme, setTheme] = useState<Theme>(() => load("theme", "dark"));
   const [helpOpen, setHelpOpen] = useState(false);
   const [toast, setToast] = useState<{ text: string; kind: "info" | "error" } | null>(null);
@@ -121,7 +130,7 @@ export function App() {
   useEffect(() => save("breakpoints", breakpointLines), [breakpointLines]);
   useEffect(() => save("tab", tab), [tab]);
   useEffect(() => save("rightWidth", rightWidth), [rightWidth]);
-  useEffect(() => save("signed", signed), [signed]);
+  useEffect(() => save("displayMode", displayMode), [displayMode]);
   useEffect(() => {
     save("theme", theme);
     document.documentElement.dataset.theme = theme;
@@ -216,6 +225,45 @@ export function App() {
       },
     }),
     [confirmDiscard, replaceDocument, fileName, source, fileTarget, notify],
+  );
+
+  /** Save the microcode draft as a profile, select it, and offer to point the program's .profile line at it. */
+  const saveDraftAsProfile = useCallback(
+    async (meta: VariantMeta) => {
+      if (!draft.draft) return;
+      try {
+        const doc = buildSaveDocument(baseProfile.id, draft.draft, meta);
+        const added = addCustomProfile(doc);
+        if (added.errors.length) {
+          notify(`Could not save the profile: ${added.errors.slice(0, 2).join("; ")}`, "error");
+          return;
+        }
+        draft.revert();
+        setProfilesVersion((v) => v + 1);
+        setSelectedProfile(meta.id);
+        if (directiveActive && directive !== meta.id) {
+          const switchIt = await (await getPlatform()).confirm(
+            `Saved ${meta.id}. Change this program's ".profile ${directive}" line to ".profile ${meta.id}" so it uses your machine?`,
+          );
+          if (switchIt) {
+            const updated = source.replace(
+              /^(\s*(?:[A-Za-z_][A-Za-z0-9_]*:\s*)?\.?profile\s+["']?)[a-z0-9][a-z0-9-]*/im,
+              `$1${meta.id}`,
+            );
+            setSource(updated);
+            setDirty(true);
+            setDocVersion((v) => v + 1);
+          } else {
+            notify(`Saved ${meta.id}. The program's .profile line still selects ${directive}.`);
+            return;
+          }
+        }
+        notify(`Saved machine profile ${meta.id}`);
+      } catch (error) {
+        notify(`Could not save the profile: ${String(error)}`, "error");
+      }
+    },
+    [draft, baseProfile.id, notify, directiveActive, directive, source],
   );
 
   const exportProgram = useCallback(
@@ -342,6 +390,11 @@ export function App() {
             <option value="__load__">Load profile file…</option>
           </select>
           {directiveActive && <span className="badge">.profile</span>}
+          {draft.modified && (
+            <span className="badge badge-edited" title="Microcode edited in the Microcode tab and not saved yet">
+              edited
+            </span>
+          )}
         </label>
         <div className="toolbar-spacer" />
         <span className={`build-state ${result.ok ? "ok" : "bad"}`}>
@@ -411,7 +464,9 @@ export function App() {
             <div className="stale-banner">The source has errors: the simulator is running the last program that assembled.</div>
           )}
           <div className="tab-body">
-            {tab === "simulator" && <SimulatorPanel sim={sim} profile={profile} signed={signed} onSignedChange={setSigned} />}
+            {tab === "simulator" && (
+              <SimulatorPanel sim={sim} profile={profile} displayMode={displayMode} onDisplayModeChange={setDisplayMode} />
+            )}
             {tab === "memory" && <MemoryPanel sim={sim} profile={profile} kinds={result.kinds} />}
             {tab === "listing" && (
               <ListingPanel
@@ -423,14 +478,28 @@ export function App() {
               />
             )}
             {tab === "microcode" && (
-              <MicrocodePanel profile={profile} sim={sim} onExport={(n, c, ext) => void actions.exportFile(n, c, ext)} />
+              <MicrocodePanel
+                base={baseProfile}
+                draft={draft}
+                profiles={profiles}
+                sim={sim}
+                onExport={(n, c, ext) => void actions.exportFile(n, c, ext)}
+                onSaveProfile={(meta) => void saveDraftAsProfile(meta)}
+                onExportProfileJson={() => {
+                  const json = profileJson(baseProfile.id);
+                  if (json) void actions.exportFile(`${baseProfile.id}.json`, json, "json");
+                }}
+              />
             )}
           </div>
         </section>
       </main>
 
       <footer className="statusbar">
-        <span>{profile.id}</span>
+        <span>
+          {profile.id}
+          {draft.modified ? " (edited)" : ""}
+        </span>
         <span>
           Ln {cursor.line}, Col {cursor.column}
         </span>

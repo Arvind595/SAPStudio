@@ -37,7 +37,8 @@ The first Rust build downloads and compiles dependencies and takes a few minutes
   is granted (`capabilities/default.json`).
 - Icons: edit `apps/desktop/app-icon.svg`, export it to `app-icon.png` (1024 x 1024), then run
   `pnpm --filter @sapstudio/desktop icons`.
-- The app version comes from `apps/desktop/package.json`, which release-please keeps in step.
+- The app version comes from `apps/desktop/package.json`, which release-please keeps in step. The Rust crate's own
+  version in `Cargo.toml` stays at 0.0.0 on purpose, so releases never leave `Cargo.lock` out of date.
 
 ### Installers from CI
 

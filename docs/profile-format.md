@@ -35,15 +35,18 @@ Most variants change a few things about Ben's build. Write only the differences:
 
 Merge rules:
 
-| Field                                                        | How the child combines with the parent                                                                     |
-| ------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------- |
-| `signals`                                                    | merged by `name`: existing entries are updated field by field, new ones appended, `"remove": true` deletes |
-| `instructions`                                               | merged by `mnemonic` (case-insensitive), same rules                                                        |
-| other objects (`memory`, `microcode`, `eeprom.address`, ...) | merged key by key; a key set to `null` is deleted                                                          |
-| arrays and plain values                                      | replaced                                                                                                   |
+| Field                                                        | How the child combines with the parent                                                                                                        |
+| ------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------- |
+| `signals`                                                    | merged by `name`: existing entries are updated field by field (a field set to `null` is deleted), new ones appended, `"remove": true` deletes |
+| `instructions`                                               | merged by `mnemonic` (case-insensitive), same rules                                                                                           |
+| other objects (`memory`, `microcode`, `eeprom.address`, ...) | merged key by key; a key set to `null` is deleted                                                                                             |
+| arrays and plain values                                      | replaced                                                                                                                                      |
 
 `ben-eater-sap1-noflags.json` is a complete small example: it removes the FI signal, JC and JZ, the flags, and the flag
 address lines.
+
+You rarely need to write these by hand: the [microcode editor](microcode-editor.md) saves your changes in exactly this
+form. Compare two profiles with `sapasm diff-profiles <a> <b>`.
 
 Load a profile in the IDE with **Machine > Load profile file…** (it is remembered), or pass it to the CLI with
 `-p path/to/profile.json`. To ship it with SAPStudio, see CONTRIBUTING.md.

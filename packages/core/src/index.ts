@@ -29,6 +29,22 @@ export {
 } from "./asm/parser.js";
 export * from "./diagnostics.js";
 export {
+  addConditional,
+  cloneProfile,
+  conditionalIndexFor,
+  freeOpcodes,
+  getSteps,
+  insertStep,
+  removeConditional,
+  removeInstruction,
+  removeStep,
+  type StepTarget,
+  setSteps,
+  targetForCell,
+  toggleSignal,
+  upsertInstruction,
+} from "./profile/edit.js";
+export {
   type Decoded,
   decodeInstruction,
   encodeInstruction,
@@ -47,6 +63,7 @@ export {
 export { mergeProfiles } from "./profile/resolve.js";
 export * from "./profile/types.js";
 export { type ValidationResult, validateProfile } from "./profile/validate.js";
+export { createVariantDocument, jsonEqual, sameMachine, type VariantMeta } from "./profile/variant.js";
 
 export { closest, editDistance, hexDigitsFor, toBin, toHex, toSigned } from "./util/text.js";
 

@@ -24,7 +24,14 @@ import {
   toHex,
 } from "@sapstudio/core";
 import { EXPORTERS, getExporter, programSheet } from "@sapstudio/formats";
-import { buildDisplayEeprom, buildEepromImages, generateArduinoSketch, lintMicrocode } from "@sapstudio/microcode";
+import {
+  buildDisplayEeprom,
+  buildEepromImages,
+  diffProfiles,
+  formatProfileDiff,
+  generateArduinoSketch,
+  lintMicrocode,
+} from "@sapstudio/microcode";
 import { Machine } from "@sapstudio/sim";
 
 const HELP = `sapasm ${SAPSTUDIO_VERSION} - SAPStudio assembler, microcode compiler and simulator
@@ -34,8 +41,9 @@ Usage:
   sapasm run <file.asm|file.bin> [-p profile] [--max-cycles N] [--trace]
   sapasm disasm <file.bin> [-p profile] [--style ben|modern] [-o out]
   sapasm microcode [-p profile] [-f format] [-o out] [--lint]  Control-logic EEPROM image(s)
-  sapasm display [-f format] [-o out] [--common-anode]        Output-display EEPROM image
+  sapasm display [-f format] [-o out] [--hex] [--common-anode]  Output-display EEPROM image
   sapasm check-profile <profile.json>                         Validate and lint a profile
+  sapasm diff-profiles <a> <b>                                Compare two profiles (ids or .json files)
   sapasm profiles                                             List built-in profiles
   sapasm formats                                              List output formats
 
@@ -70,6 +78,7 @@ function main(argv: string[]): number {
       trace: { type: "boolean" },
       lint: { type: "boolean" },
       "common-anode": { type: "boolean" },
+      hex: { type: "boolean" },
       quiet: { type: "boolean", short: "q" },
       help: { type: "boolean", short: "h" },
       version: { type: "boolean", short: "v" },
@@ -223,7 +232,7 @@ function main(argv: string[]): number {
     }
 
     case "display": {
-      const data = buildDisplayEeprom({ commonAnode: values["common-anode"] ?? false });
+      const data = buildDisplayEeprom({ commonAnode: values["common-anode"] ?? false, layout: values.hex ? "hex" : "decimal" });
       const format = values.format ?? (values.output ? formatFromExtension(values.output) : "hex");
       if (format === "arduino") {
         write(
@@ -235,6 +244,25 @@ function main(argv: string[]): number {
         if (!exporter) throw new UsageError(`unknown format '${format}'`);
         write(exporter.export({ name: "display", width: 8, words: data }), values.output);
       }
+      return 0;
+    }
+
+    case "diff-profiles": {
+      const [a, b] = args;
+      if (!a || !b) throw new UsageError("diff-profiles needs two profiles (ids or .json files)");
+      const resolveArg = (arg: string) => {
+        const id = arg.endsWith(".json") ? loadProfileFile(registry, arg) : arg;
+        const result = registry.resolve(id);
+        if (!result.profile) {
+          printDiagnostics(result.diagnostics);
+          throw new UsageError(`profile '${id}' cannot be used`);
+        }
+        return result.profile;
+      };
+      const pa = resolveArg(a);
+      const pb = resolveArg(b);
+      const diff = diffProfiles(pa, pb);
+      process.stdout.write(formatProfileDiff(diff, pa.id, pb.id));
       return 0;
     }
 

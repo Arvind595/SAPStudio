@@ -4,7 +4,8 @@
  * Merge rules (also documented in docs/profile-format.md):
  *   - `signals` merge by `name`, `instructions` merge by `mnemonic` (case-insensitive).
  *     An entry with `"remove": true` deletes the inherited entry; an existing entry
- *     is shallow-merged with the child's fields; a new entry is appended.
+ *     is shallow-merged with the child's fields (a field set to null is deleted);
+ *     a new entry is appended.
  *   - Other objects merge key by key, recursively. A key set to `null` is deleted.
  *   - Arrays and plain values replace the inherited value.
  */
@@ -42,8 +43,11 @@ function mergeKeyed(base: Json | undefined, child: Json, keyOf: (entry: JsonObje
       continue;
     }
     const { remove: _ignored, ...fields } = entry;
-    if (index >= 0) result[index] = { ...(result[index] as JsonObject), ...fields };
-    else result.push(fields);
+    const merged: JsonObject = index >= 0 ? { ...(result[index] as JsonObject), ...fields } : { ...fields };
+    // A field set to null deletes the inherited value (e.g. dropping a conditional).
+    for (const [k, v] of Object.entries(merged)) if (v === null) delete merged[k];
+    if (index >= 0) result[index] = merged;
+    else result.push(merged);
   }
   return result;
 }

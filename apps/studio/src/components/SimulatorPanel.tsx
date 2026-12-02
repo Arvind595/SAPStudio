@@ -5,7 +5,7 @@
  * real LEDs would.
  */
 import { indexProfile, type MachineProfile, toBin, toHex, toSigned } from "@sapstudio/core";
-import { displayDigits } from "@sapstudio/microcode";
+import { type DisplayMode, displayDigits } from "@sapstudio/microcode";
 import type { ReactNode } from "react";
 import { type Simulator, SPEEDS } from "../sim/useSimulator";
 import { Led, Leds, SevenSegmentDigit } from "./Leds";
@@ -13,8 +13,8 @@ import { Led, Leds, SevenSegmentDigit } from "./Leds";
 interface Props {
   sim: Simulator;
   profile: MachineProfile;
-  signed: boolean;
-  onSignedChange(signed: boolean): void;
+  displayMode: DisplayMode;
+  onDisplayModeChange(mode: DisplayMode): void;
 }
 
 const speedLabel = (hz: number) => (hz === Number.POSITIVE_INFINITY ? "Max" : hz >= 1000 ? `${hz / 1000} kHz` : `${hz} Hz`);
@@ -41,7 +41,7 @@ function Module({
   );
 }
 
-export function SimulatorPanel({ sim, profile, signed, onSignedChange }: Props) {
+export function SimulatorPanel({ sim, profile, displayMode, onDisplayModeChange }: Props) {
   const m = sim.machine;
   const s = m.state;
   const now = m.peek();
@@ -51,7 +51,9 @@ export function SimulatorPanel({ sim, profile, signed, onSignedChange }: Props) 
   const operandBits = enc.kind === "packed" ? enc.operandBits : 0;
   const def = indexProfile(profile).byOpcode.get(m.opcode);
   const flagValues = m.flagValues();
-  const digits = displayDigits(s.out, signed);
+  const digits = displayDigits(s.out, displayMode);
+  const showValue = (v: number) =>
+    displayMode === "hex" ? `0x${toHex(v, Math.ceil(wordBits / 4))}` : displayMode === "signed" ? toSigned(v, wordBits) : v;
   const fmt = (v: number, bits: number) => (
     <>
       {v} <small>0x{toHex(v, Math.ceil(bits / 4))}</small>
@@ -157,16 +159,25 @@ export function SimulatorPanel({ sim, profile, signed, onSignedChange }: Props) 
           <Module title="B register" value={fmt(s.b, wordBits)}>
             <Leds value={s.b} bits={wordBits} color="red" />
           </Module>
-          <Module title="Output" className="output-module" value={signed ? toSigned(s.out, wordBits) : s.out}>
+          <Module title="Output" className="output-module" value={showValue(s.out)}>
             <div className="seg-display" title={toBin(s.out, wordBits)}>
               <SevenSegmentDigit pattern={digits.sign} />
               <SevenSegmentDigit pattern={digits.hundreds} />
               <SevenSegmentDigit pattern={digits.tens} />
               <SevenSegmentDigit pattern={digits.ones} />
             </div>
-            <label className="checkbox">
-              <input type="checkbox" checked={signed} onChange={(e) => onSignedChange(e.target.checked)} /> two's complement
-            </label>
+            <nav className="seg-tabs small" aria-label="Display mode">
+              {(["unsigned", "signed", "hex"] as const).map((m) => (
+                <button
+                  type="button"
+                  key={m}
+                  className={displayMode === m ? "active" : undefined}
+                  onClick={() => onDisplayModeChange(m)}
+                >
+                  {m === "unsigned" ? "unsigned" : m === "signed" ? "two's compl." : "hex"}
+                </button>
+              ))}
+            </nav>
           </Module>
           {profile.flags.length > 0 && (
             <Module title="Flags">
@@ -195,7 +206,7 @@ export function SimulatorPanel({ sim, profile, signed, onSignedChange }: Props) 
           ) : (
             sim.outputs.slice(-24).map((v, i) => (
               // biome-ignore lint/suspicious/noArrayIndexKey: append-only history
-              <span key={i}>{signed ? toSigned(v, wordBits) : v}</span>
+              <span key={i}>{showValue(v)}</span>
             ))
           )}
         </div>

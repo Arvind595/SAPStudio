@@ -8,11 +8,25 @@
       "include-component-in-tag": false,
       "bump-minor-pre-major": true,
       "extra-files": [
-        { "type": "json", "path": "apps/desktop/package.json", "jsonpath": "$.version" },
-        { "type": "json", "path": "apps/studio/package.json", "jsonpath": "$.version" },
-        { "type": "json", "path": "apps/cli/package.json", "jsonpath": "$.version" },
-        { "type": "toml", "path": "apps/desktop/src-tauri/Cargo.toml", "jsonpath": "$.package.version" },
-        { "type": "generic", "path": "packages/core/src/index.ts" }
+        {
+          "type": "json",
+          "path": "apps/desktop/package.json",
+          "jsonpath": "$.version"
+        },
+        {
+          "type": "json",
+          "path": "apps/studio/package.json",
+          "jsonpath": "$.version"
+        },
+        {
+          "type": "json",
+          "path": "apps/cli/package.json",
+          "jsonpath": "$.version"
+        },
+        {
+          "type": "generic",
+          "path": "packages/core/src/index.ts"
+        }
       ]
     }
   }

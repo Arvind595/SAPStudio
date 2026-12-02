@@ -133,3 +133,30 @@ describe("Arduino sketch", () => {
     expect(sketch).toContain("PROGMEM");
   });
 });
+
+describe("lint locations", () => {
+  it("points at the table cell with the problem", () => {
+    const reg = createBuiltinRegistry();
+    reg.add({
+      id: "fight-loc",
+      extends: "ben-eater-sap1",
+      instructions: [{ mnemonic: "OUT", opcode: 14, operand: "none", steps: [["AO", "RO", "OI"]] }],
+    });
+    const issue = lintMicrocode(reg.get("fight-loc")).find((d) => d.code === "M500");
+    expect(issue?.microcode).toEqual({ opcode: 14, flagsIndex: 0, step: 2 });
+  });
+});
+
+describe("hex display", () => {
+  it("shows two hex digits", () => {
+    const data = buildDisplayEeprom({ layout: "hex" });
+    expect(data[0xab]).toBe(0x1f); // ones = b
+    expect(data[256 + 0xab]).toBe(0x77); // tens = A
+    expect(data[512 + 0xab]).toBe(0);
+    expect(data[1024 + 0xab]).toBe(0x1f); // same in the signed half
+  });
+  it("matches the UI digits", () => {
+    expect(displayDigits(0x3f, "hex")).toEqual({ sign: 0, hundreds: 0, tens: 0x79, ones: 0x47 });
+    expect(displayDigits(255, "signed").sign).toBe(0x01);
+  });
+});

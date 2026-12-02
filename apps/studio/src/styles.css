@@ -1065,3 +1065,310 @@ table.grid .wide {
   gap: 6px;
   flex-shrink: 0;
 }
+
+/* ---- dialogs and forms (v0.4) ------------------------------------------------- */
+
+.dialog-body {
+  margin-top: 10px;
+}
+
+.dialog-actions {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 8px;
+  margin-top: 16px;
+}
+
+.dialog-section {
+  margin-top: 14px;
+  border-top: 1px solid var(--border);
+  padding-top: 8px;
+}
+
+.form-grid {
+  display: grid;
+  grid-template-columns: 110px 1fr;
+  gap: 8px 12px;
+  align-items: center;
+}
+
+.form-grid input,
+.dialog input {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 5px;
+  padding: 5px 8px;
+}
+
+.form-error {
+  color: var(--error);
+  font-size: 12px;
+  margin-right: auto;
+}
+
+.hint.warn {
+  color: var(--warning);
+}
+
+.inline-checks {
+  display: flex;
+  gap: 12px;
+}
+
+.inline-field {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.variant-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  padding: 4px 0;
+  font-size: 12px;
+}
+
+/* ---- segmented tabs ------------------------------------------------------------- */
+
+.seg-tabs {
+  display: inline-flex;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  overflow: hidden;
+}
+
+.seg-tabs button {
+  border: none;
+  border-radius: 0;
+  background: transparent;
+  padding: 4px 12px;
+  color: var(--text-dim);
+}
+
+.seg-tabs button + button {
+  border-left: 1px solid var(--border);
+}
+
+.seg-tabs button.active {
+  background: var(--accent);
+  color: var(--accent-text);
+}
+
+.seg-tabs.small button {
+  padding: 2px 8px;
+  font-size: 11px;
+}
+
+/* ---- microcode editor ----------------------------------------------------------- */
+
+.mc-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 8px;
+}
+
+.mc-header > button {
+  margin-left: auto;
+}
+
+.draft-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 7px 10px;
+  margin-bottom: 8px;
+  border-radius: 6px;
+  border: 1px solid color-mix(in srgb, var(--warning) 50%, transparent);
+  background: color-mix(in srgb, var(--warning) 10%, transparent);
+  font-size: 12px;
+}
+
+.draft-bar.invalid {
+  border-color: var(--error);
+  background: color-mix(in srgb, var(--error) 10%, transparent);
+}
+
+.draft-bar .buttons {
+  display: flex;
+  gap: 6px;
+}
+
+.badge-edited {
+  background: color-mix(in srgb, var(--warning) 20%, transparent);
+  color: var(--warning);
+}
+
+.mc-table tr.fetch-row td {
+  background: color-mix(in srgb, var(--accent) 6%, transparent);
+}
+
+.mc-table tr.beyond td {
+  opacity: 0.45;
+  background-image: repeating-linear-gradient(45deg, transparent 0 6px, rgba(127, 127, 127, 0.12) 6px 12px);
+}
+
+.mc-table tr.issue-error td {
+  background: color-mix(in srgb, var(--error) 18%, transparent);
+}
+
+.mc-table tr.issue-warning td {
+  background: color-mix(in srgb, var(--warning) 14%, transparent);
+}
+
+.mc-table.editing td.dot {
+  padding: 0;
+}
+
+.mc-table .cell {
+  width: 100%;
+  min-width: 22px;
+  height: 22px;
+  border: none;
+  border-radius: 0;
+  background: transparent;
+  color: var(--led-blue);
+  padding: 0;
+}
+
+.mc-table .cell:hover {
+  background: color-mix(in srgb, var(--accent) 22%, transparent);
+}
+
+.mc-table .step-label {
+  white-space: nowrap;
+}
+
+.step-actions {
+  display: inline-flex;
+  gap: 2px;
+  margin-left: 4px;
+  visibility: hidden;
+}
+
+.mc-table tr:hover .step-actions {
+  visibility: visible;
+}
+
+.step-actions button,
+.mc-name-actions button {
+  padding: 0 5px;
+  font-size: 11px;
+  line-height: 16px;
+}
+
+.mc-name-actions {
+  display: flex;
+  gap: 3px;
+  margin-top: 4px;
+}
+
+.variant-tag {
+  display: block;
+  font-size: 10px;
+  color: var(--warning);
+  margin-top: 2px;
+}
+
+.mc-edit-footer {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 8px;
+}
+
+/* ---- timing diagram and compare -------------------------------------------------- */
+
+.timing-scroll {
+  overflow: auto;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+}
+
+.legend {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11px;
+  color: var(--text-dim);
+}
+
+.legend i {
+  display: inline-block;
+  width: 12px;
+  height: 3px;
+  border-radius: 2px;
+}
+
+.compare .ok,
+.ok {
+  color: var(--ok);
+}
+
+.diff-section {
+  border-top: 1px solid var(--border);
+  padding: 6px 0;
+}
+
+.diff-section h4 {
+  margin: 2px 0 4px;
+  font-size: 13px;
+}
+
+.diff-step {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  padding: 2px 0 2px 10px;
+}
+
+.diff-line {
+  font-size: 12px;
+  padding: 1px 0;
+}
+
+.chip {
+  font-family: var(--mono);
+  font-size: 11px;
+  padding: 0 6px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+}
+
+.chip-add,
+.chip-added {
+  color: var(--ok);
+  border-color: color-mix(in srgb, var(--ok) 50%, transparent);
+}
+
+.chip-remove,
+.chip-removed {
+  color: var(--error);
+  border-color: color-mix(in srgb, var(--error) 50%, transparent);
+}
+
+.chip-changed {
+  color: var(--warning);
+  border-color: color-mix(in srgb, var(--warning) 50%, transparent);
+}
+
+.nowrap,
+.mc-edit-footer button {
+  white-space: nowrap;
+}
+
+.compare-pick {
+  flex-wrap: wrap;
+}
+
+.compare-pick select {
+  max-width: 100%;
+}

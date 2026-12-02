@@ -5,16 +5,17 @@ From the repository: `pnpm sapasm <command> ...` (runs from source). After `pnpm
 
 ## Commands
 
-| Command                        | What it does                                                                     |
-| ------------------------------ | -------------------------------------------------------------------------------- |
-| `build <file.asm>`             | Assemble. Prints diagnostics; writes the chosen format (default: binary listing) |
-| `run <file.asm\|file.bin>`     | Assemble (if needed) and simulate; prints each `OUT` value                       |
-| `disasm <file.bin>`            | Disassemble raw bytes (`--style ben` or `--style modern`)                        |
-| `microcode`                    | Build the control EEPROM image(s); `--lint` only checks the microcode            |
-| `display`                      | Build the output-display EEPROM image (`--common-anode` to invert)               |
-| `check-profile <profile.json>` | Validate and lint a profile file                                                 |
-| `profiles`                     | List built-in profiles                                                           |
-| `formats`                      | List output formats                                                              |
+| Command                        | What it does                                                                                   |
+| ------------------------------ | ---------------------------------------------------------------------------------------------- |
+| `build <file.asm>`             | Assemble. Prints diagnostics; writes the chosen format (default: binary listing)               |
+| `run <file.asm\|file.bin>`     | Assemble (if needed) and simulate; prints each `OUT` value                                     |
+| `disasm <file.bin>`            | Disassemble raw bytes (`--style ben` or `--style modern`)                                      |
+| `microcode`                    | Build the control EEPROM image(s); `--lint` only checks the microcode                          |
+| `display`                      | Build the output-display EEPROM image (`--hex` for two hex digits, `--common-anode` to invert) |
+| `check-profile <profile.json>` | Validate and lint a profile file                                                               |
+| `diff-profiles <a> <b>`        | Compare two profiles (ids or `.json` files): instructions, signals, microcode steps            |
+| `profiles`                     | List built-in profiles                                                                         |
+| `formats`                      | List output formats                                                                            |
 
 ## Options
 
@@ -39,4 +40,6 @@ pnpm sapasm run examples/add.asm --trace
 pnpm sapasm microcode -f arduino -o microcode.ino
 pnpm sapasm microcode -p my-variant.json --lint
 pnpm sapasm display -f bin -o display.bin
+pnpm sapasm display --hex -f bin -o display-hex.bin
+pnpm sapasm diff-profiles ben-eater-sap1 my-variant.json
 ```

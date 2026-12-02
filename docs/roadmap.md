@@ -3,16 +3,16 @@
 Checked items are in the current release. Releases follow the plan on the
 [SAPStudio roadmap whiteboard](https://claude.ai/artifact/2VqQ6uNUxqaohARTnktq4k); order may change with feedback.
 
-| Version | Theme                                                           | Status                                    |
-| ------- | --------------------------------------------------------------- | ----------------------------------------- |
-| v0.1    | Core: assembler, profiles, exporters, CLI, golden tests, CI     | done                                      |
-| v0.2    | Studio: desktop + web UI, editor, listing, export               | first cut done                            |
-| v0.3    | Simulator: breadboard view, clock controls, breakpoints         | first cut done                            |
-| v0.4    | Microcode editing, EEPROM burning workflow                      | viewer, lint and images done; editor next |
-| v0.5    | Web: GitHub Pages, offline PWA, share by URL                    | Pages workflow done                       |
-| v0.6    | Variants: 256-byte RAM, 16-bit addressing, profile editor       | format ready                              |
-| v0.7    | Hardware bridge: Arduino EEPROM burner, RAM loader, bus monitor | planned                                   |
-| v1.0    | Installers, complete docs, polish                               | planned                                   |
+| Version | Theme                                                           | Status                                      |
+| ------- | --------------------------------------------------------------- | ------------------------------------------- |
+| v0.1    | Core: assembler, profiles, exporters, CLI, golden tests, CI     | done                                        |
+| v0.2    | Studio: desktop + web UI, editor, listing, export               | first cut done                              |
+| v0.3    | Simulator: breadboard view, clock controls, breakpoints         | first cut done                              |
+| v0.4    | Microcode editing, EEPROM burning workflow                      | done (editor, timing, compare, hex display) |
+| v0.5    | Web: GitHub Pages, offline PWA, share by URL                    | Pages workflow done                         |
+| v0.6    | Variants: 256-byte RAM, 16-bit addressing, profile editor       | format ready                                |
+| v0.7    | Hardware bridge: Arduino EEPROM burner, RAM loader, bus monitor | planned                                     |
+| v1.0    | Installers, complete docs, polish                               | planned                                     |
 
 ## Assembler
 
@@ -45,9 +45,11 @@ Checked items are in the current release. Releases follow the plan on the
 - [x] EEPROM images matching Ben's wiring (shared image with chip select), per-chip images otherwise, active-low bits
 - [x] Output-display EEPROM (unsigned and two's complement)
 - [x] Arduino programmer sketch with verify pass
-- [ ] Microcode editor: checkbox grid that writes back to the profile
-- [ ] Timing diagram per instruction; microcode diff between profiles
-- [ ] Hex display mode for the output EEPROM
+- [x] Microcode editor: click-to-toggle grid, insert/delete steps, add/edit/delete instructions and conditional variants, undo/redo
+- [x] Edits run live in the assembler, simulator and EEPROM exports; saved as small `extends` profiles
+- [x] Timing diagram per instruction (SVG export); profile comparison in the IDE and `sapasm diff-profiles`
+- [x] Hex display mode for the output EEPROM and the simulator display
+- [ ] Editing signals, step limits and EEPROM wiring in the UI (part of the v0.6 profile editor)
 
 ## Simulator and debugger
 

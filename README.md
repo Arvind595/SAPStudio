@@ -27,15 +27,15 @@ top:    LDA  x
 
 ## Features
 
-| Area      | What you get                                                                                                                                                                                                                                                      |
-| --------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Editor    | Syntax highlighting, live error checking with "did you mean" hints, autocomplete, hover docs showing each instruction's microcode, breakpoints in the gutter                                                                                                      |
-| Assembler | Ben-style and modern syntax, labels, `ORG`, `DB`, `DS`, `EQU`, expressions, `.include`, `.profile`, listing files, source maps, disassembler                                                                                                                      |
-| Simulator | Clock-cycle accurate, driven by the same microcode that goes into the EEPROMs. Breadboard view with bus, registers, ALU, flags, control-word LEDs and a 7-segment output. Step a clock cycle or an instruction, run at 1 Hz to full speed, step back, breakpoints |
-| Microcode | Control-word table per flag state, a linter for bus contention and timing problems, EEPROM images matching Ben's wiring, output-display EEPROM, Arduino programmer sketches                                                                                       |
-| Exports   | Binary listing, DIP-switch sheet, raw `.bin`, Intel HEX, Logisim `v2.0 raw`, C/Arduino array, Xilinx `.coe`, Verilog `.mem`, Intel `.mif`, CSV                                                                                                                    |
-| Variants  | Every machine is described by a JSON **profile**. A modified build (more RAM, new instructions, different wiring) is a new profile file, often a few lines that `extends` Ben's. No code changes needed                                                           |
-| CLI       | `sapasm` assembles, runs, disassembles and builds EEPROM images from the terminal or CI                                                                                                                                                                           |
+| Area      | What you get                                                                                                                                                                                                                                                                                                      |
+| --------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Editor    | Syntax highlighting, live error checking with "did you mean" hints, autocomplete, hover docs showing each instruction's microcode, breakpoints in the gutter                                                                                                                                                      |
+| Assembler | Ben-style and modern syntax, labels, `ORG`, `DB`, `DS`, `EQU`, expressions, `.include`, `.profile`, listing files, source maps, disassembler                                                                                                                                                                      |
+| Simulator | Clock-cycle accurate, driven by the same microcode that goes into the EEPROMs. Breadboard view with bus, registers, ALU, flags, control-word LEDs and a 7-segment output. Step a clock cycle or an instruction, run at 1 Hz to full speed, step back, breakpoints                                                 |
+| Microcode | Edit the control-word table by clicking cells, add instructions, see timing diagrams and compare machines; changes run live and save as your own profile. Linter for bus contention and timing problems, EEPROM images matching Ben's wiring, output-display EEPROM (decimal or hex), Arduino programmer sketches |
+| Exports   | Binary listing, DIP-switch sheet, raw `.bin`, Intel HEX, Logisim `v2.0 raw`, C/Arduino array, Xilinx `.coe`, Verilog `.mem`, Intel `.mif`, CSV                                                                                                                                                                    |
+| Variants  | Every machine is described by a JSON **profile**. A modified build (more RAM, new instructions, different wiring) is a new profile file, often a few lines that `extends` Ben's. No code changes needed                                                                                                           |
+| CLI       | `sapasm` assembles, runs, disassembles and builds EEPROM images from the terminal or CI                                                                                                                                                                                                                           |
 
 ## Quick start
 
@@ -93,6 +93,7 @@ Start with [docs/architecture.md](docs/architecture.md). AI coding agents: read 
 - [Architecture](docs/architecture.md): how the pieces fit and the rules that keep them portable
 - [Assembly language](docs/assembly-language.md): syntax, directives, expressions
 - [Ben Eater SAP-1 instruction set](docs/isa/ben-eater-sap1.md): instructions, control signals, microcode, EEPROM layout
+- [Microcode editor](docs/microcode-editor.md): change the microcode and save your own machine
 - [Profile format](docs/profile-format.md): describe your own variant
 - [Diagnostics](docs/errors.md): every error and warning code
 - [Output formats](docs/output-formats.md)
@@ -103,8 +104,8 @@ Start with [docs/architecture.md](docs/architecture.md). AI coding agents: read 
 
 ## Status
 
-Version 0.1: the core engine, CLI, simulator and the first IDE are working and tested. See the
-[roadmap](docs/roadmap.md) for what comes next (microcode editing, larger-memory variants, hardware bridge).
+The core engine, CLI, simulator, IDE and microcode editor are working and tested. See the
+[roadmap](docs/roadmap.md) for what comes next (web PWA, larger-memory variants, hardware bridge).
 
 ## Credits and license
 

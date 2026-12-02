@@ -1,6 +1,8 @@
 [package]
 name = "sapstudio"
-version = "0.2.0"
+# Not the app version: installers take theirs from apps/desktop/package.json (tauri.conf.json "version"),
+# which release-please bumps. Keeping this fixed keeps Cargo.lock stable across releases.
+version = "0.0.0"
 description = "SAPStudio desktop shell"
 authors = ["Arvind"]
 license = "MIT"

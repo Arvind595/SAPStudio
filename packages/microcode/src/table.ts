@@ -4,7 +4,7 @@
  * This is the single source of truth the EEPROM images and the simulator are
  * built from, so a microcode bug behaves identically in both.
  */
-import type { InstructionDef, MachineProfile, MicroStep } from "@sapstudio/core";
+import { conditionalIndexFor, type InstructionDef, type MachineProfile, type MicroStep } from "@sapstudio/core";
 
 export interface MicrocodeTable {
   profile: MachineProfile;
@@ -36,9 +36,9 @@ export function flagValues(profile: MachineProfile, flagsIndex: number): Record<
 export function stepsFor(profile: MachineProfile, def: InstructionDef | undefined, flagsIndex: number): MicroStep[] {
   const fetch = profile.microcode.fetch;
   if (!def) return fetch;
-  const values = flagValues(profile, flagsIndex);
-  const match = def.conditional?.find((c) => Object.entries(c.when).every(([flag, v]) => values[flag] === v));
-  return [...fetch, ...(match ? match.steps : def.steps)];
+  const index = conditionalIndexFor(profile, def, flagsIndex);
+  const steps = index === undefined ? def.steps : (def.conditional?.[index]?.steps ?? def.steps);
+  return [...fetch, ...steps];
 }
 
 /** Combine signal names into a control word. Unknown names are ignored (validation reports them). */

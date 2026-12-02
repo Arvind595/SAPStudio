@@ -51,6 +51,7 @@ export function lintMicrocode(profile: MachineProfile): Diagnostic[] {
         push(
           diag("M502", `${def.mnemonic} uses ${steps.length} steps but the step counter resets after ${maxSteps}`, {
             severity: "error",
+            microcode: { opcode: op, flagsIndex: f, step: maxSteps },
             hint: "shorten the instruction or raise microcode.maxSteps (needs a hardware change)",
           }),
         );
@@ -63,6 +64,7 @@ export function lintMicrocode(profile: MachineProfile): Diagnostic[] {
           push(
             diag("M500", `${label}, step ${s}: ${drivers.join(" and ")} both drive the bus`, {
               severity: "error",
+              microcode: { opcode: op, flagsIndex: f, step: s },
               hint: "only one *O (out) signal may be active per step",
             }),
           );
@@ -71,11 +73,17 @@ export function lintMicrocode(profile: MachineProfile): Diagnostic[] {
           push(
             diag("M501", `${label}, step ${s}: ${latches.join(", ")} latch the bus but nothing drives it`, {
               severity: "warning",
+              microcode: { opcode: op, flagsIndex: f, step: s },
             }),
           );
         }
         if (roles.includes("pc-in") && roles.includes("pc-enable")) {
-          push(diag("M504", `${label}, step ${s}: jump and count-up in the same step`, { severity: "warning" }));
+          push(
+            diag("M504", `${label}, step ${s}: jump and count-up in the same step`, {
+              severity: "warning",
+              microcode: { opcode: op, flagsIndex: f, step: s },
+            }),
+          );
         }
       });
     }
