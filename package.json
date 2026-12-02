@@ -1,6 +1,6 @@
 {
   "name": "sapstudio",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
   "description": "SAPStudio: IDE, assembler, microcode compiler and simulator for Ben Eater's 8-bit SAP breadboard computer and its variants",
   "license": "MIT",

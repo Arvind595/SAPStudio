@@ -3,6 +3,13 @@
 All notable changes to SAPStudio are documented here. From the next release on, this file is maintained by
 [release-please](https://github.com/googleapis/release-please) from Conventional Commit messages.
 
+## [0.2.0](https://github.com/Arvind595/SAPStudio/compare/v0.1.0...v0.2.0) (2026-12-02)
+
+
+### Features
+
+* launch SAPStudio IDE and toolchain ([ab42628](https://github.com/Arvind595/SAPStudio/commit/ab42628f115ac832d347dd22ed9795dfb5ea9990))
+
 ## 0.1.0 (2026-12-02)
 
 First version.

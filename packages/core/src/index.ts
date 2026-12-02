@@ -51,4 +51,4 @@ export { type ValidationResult, validateProfile } from "./profile/validate.js";
 export { closest, editDistance, hexDigitsFor, toBin, toHex, toSigned } from "./util/text.js";
 
 /** SAPStudio version, kept in step with the root package.json by release-please. */
-export const SAPSTUDIO_VERSION = "0.1.0"; // x-release-please-version
+export const SAPSTUDIO_VERSION = "0.2.0"; // x-release-please-version
