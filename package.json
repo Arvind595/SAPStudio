@@ -32,12 +32,12 @@
     "check": "pnpm lint && pnpm typecheck && pnpm test"
   },
   "devDependencies": {
-    "@biomejs/biome": "^2.6.9",
+    "@biomejs/biome": "^2.6.11",
     "@sapstudio/core": "workspace:*",
     "@sapstudio/sim": "workspace:*",
     "@types/node": "^26.6.11",
     "ajv": "^8.20.0",
-    "tsx": "^4.23.15",
+    "tsx": "^4.23.16",
     "typescript": "^7.0.2",
     "vitest": "^5.1.2"
   }
